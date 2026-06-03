@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: booky
+  datasource:
+    # to be changed to mysql
+    url: jdbc:mysql://localhost:3306/booky
+    # change credentials to ones in mysql
+    username: root
+    password: ""
+    hikari:
+      connection-test-query: select 1
+      max-lifetime: 36000
+      maximum-pool-size: 10
+      connection-timeout: 60000
+      pool-name: main-connection-pool
+
+
+
+logging:
+  level:
+    org:
+      springframework.jdbc: INFO

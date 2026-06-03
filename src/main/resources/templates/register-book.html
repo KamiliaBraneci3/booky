@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>Booky - Add book</title>
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+</head>
+<body>
+<ul class="nav justify-content-center">
+    <li class="nav-item">
+        <a class="nav-link" aria-current="page" th:href="@{/}">Main</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" th:href="@{/basket}">Basket</a>
+    </li>
+    <li class="nav-item" sec:authorize="!isAuthenticated()">
+        <a class="nav-link" th:href="@{/login}">Login</a>
+    </li>
+</ul>
+<div class="container">
+    <div class="row d-flex justify-content-center align-items-center">
+        <div class="col-md-6 border rounded-3 m-5">
+            <h4>Book info</h4>
+            <p th:text="${error}" class="form-text  text-danger"></p>
+            <form class="form" th:action="@{/book/add-book}" method="post">
+                <div class="mb-3">
+                    <label for="title" class="form-label">Title</label>
+                    <input type="text" class="form-control" id="title" name="title">
+                </div>
+                <div class="mb-3">
+                    <label for="isbn" class="form-label">ISBN</label>
+                    <input type="text" class="form-control" id="isbn" name="isbn">
+                </div>
+                <div>
+                    <label for="pages" class="form-label">N° Pages</label>
+                    <input type="number" class="form-control" id="pages" name="pages">
+                </div>
+                <div class="mb-3">
+                    <label for="price" class="form-label">Price</label>
+                    <input type="number" class="form-control" id="price" name="price">
+                </div>
+                <div class="mb-3">
+                    <label for="quantity" class="form-label">Quantity</label>
+                    <input type="number" class="form-control" id="quantity" name="quantity">
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea rows="5" class="form-control" id="description" name="desc"></textarea>
+                </div>
+                <hr>
+                <div class="mb-3 p-3" id="authors-container">
+                    <h3 id="authors-heading">Authors</h3>
+                    <div th:each="author, iterStat : *{authors}" class="" id="authors">
+                        <div class="d-flex p-1 m-2 p-1">
+                            <input type="text" th:field="*{authors[__${iterStat.index}__].name}" class="form-control mx-2" required placeholder="firstname"/>
+                            <input type="email" th:field="*{authors[__${iterStat.index}__].email}" class="form-control mx-2" required placeholder="lastname"/>
+                            <button type="button" class="btn btn-danger mx-2" onclick="return this.parentNode.remove()"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+                    <button type="button" id="add-author" class="btn btn-dark my-2">Add Author</button><br/><br/>
+                </div>
+                <hr>
+                <button type="submit" class="btn btn-primary my-2">Register</button>
+            </form>
+        </div>
+
+    </div>
+</div>
+</body>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+<script th:src="@{js/index.js}" crossorigin="anonymous"></script>
+<script>
+
+    document.getElementById('add-author').addEventListener('click', function() {
+                let authorsDiv = document.getElementById('authors');
+                console.log(authorsDiv)
+
+                if(!authorsDiv) {
+                    let container = document.createElement("div");
+                    container.setAttribute("class", "mb-3  p-3 ")
+                    container.setAttribute("id", "authors")
+                    container.setAttribute("th:each", "author, iterStat : *{authors}")
+                    document.getElementById("authors-heading").insertAdjacentElement("afterend", container)
+
+                       }
+                authorsDiv = document.getElementById('authors');
+                console.log(authorsDiv, 2)
+
+                const newAuthorIndex = authorsDiv.querySelectorAll('div').length;
+                const newAuthorHTML = `
+                    <div class="d-flex p-1 m-2 border-start p-1 ">
+                        <input type="text" class="form-control mx-2" name="authors[${newAuthorIndex}].firstname" required placeholder="firstname" />
+                        <input type="text"  class="form-control mx-2" name="authors[${newAuthorIndex}].lastname" required placeholder="lastname" />
+                        <button type="button" class="btn btn-danger mx-2" onclick="return this.parentNode.remove()"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                `;
+                authorsDiv.insertAdjacentHTML('beforeend', newAuthorHTML);
+            });
+</script>
+
+</html>
